@@ -17,4 +17,4 @@ SAMPLES = [
 d = PIIDetector(weights=sys.argv[1] if len(sys.argv) > 1 else None)
 for s in SAMPLES:
     print(d.redact(s))
-    print("   ", [(e.text, e.label, round(e.score, 2)) for e in d.detect(s)])
+    print("   ", [(e.text, e.label, f"{e.confidence}%") for e in d.detect(s)])

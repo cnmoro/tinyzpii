@@ -80,3 +80,9 @@ def test_label_filter():
     d = PIIDetector(weights=W, labels=["EMAIL"])
     got = d.detect("John Smith, john@x.com")
     assert [e.label for e in got] == ["EMAIL"]
+
+
+def test_confidence_is_percentage(det):
+    ents = det.detect("Contact Maria Silva at maria@example.com")
+    assert ents and all(0.0 <= e.confidence <= 100.0 for e in ents)
+    assert all("confidence" in e.to_dict() for e in ents)

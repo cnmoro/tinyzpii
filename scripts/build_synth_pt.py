@@ -328,7 +328,70 @@ def t_en(D):
     D.t(R.choice(["Order total: $129.90.", "Please confirm by Friday.", "Thanks!"]))
 
 
-TEMPLATES = [(t_cadastro, 3), (t_carta, 3), (t_narrativa, 3), (t_chat, 2), (t_en, 1)]
+def num_phrase_pt():
+    n = R.randint
+    return R.choice([
+        f"R$ {n(1, 999)},{d(2)}", f"R$ {n(1, 99)}.{d(3)},{d(2)}", f"{n(1, 99)},{n(0, 9)}%", f"{n(2, 900)} milhões",
+        f"{n(2, 50)} mil pessoas", f"{n(1, 300)} km", f"{n(2, 40)} toneladas", f"às {n(7, 22)}h{R.choice(['', '30', '15'])}",
+        f"em {n(1950, 2025)}", f"página {n(1, 400)}", f"artigo {n(1, 250)}", f"Lei nº {n(1000, 14999)}/{n(1990, 2024)}",
+        f"ramal {d(4)}", f"sala {n(1, 999)}", f"{n(2, 30)} dias úteis", f"pedido #{d(6)}", f"protocolo {d(10)}",
+        f"versão {n(1, 9)}.{n(0, 20)}.{n(0, 9)}", f"{n(1, 9)} de cada 10", f"placar de {n(0, 5)} a {n(0, 5)}",
+        f"{n(100, 9999)} unidades", f"código de verificação {d(6)}", f"{n(1, 12)} meses", f"{n(18, 40)}°C",
+        f"{n(1, 99)}ª edição", f"nota {n(0, 10)},{n(0, 9)}", f"lote {d(5)}", f"{n(2, 500)} vagas"])
+
+
+def num_phrase_en():
+    n = R.randint
+    return R.choice([
+        f"${n(1, 999)}.{d(2)}", f"${n(1, 99)},{d(3)}", f"{n(1, 99)}.{n(0, 9)}%", f"{n(2, 900)} million",
+        f"{n(2, 50)},000 people", f"{n(1, 300)} miles", f"at {n(1, 12)}:{R.choice(['00', '30', '15'])} pm",
+        f"in {n(1950, 2025)}", f"page {n(1, 400)}", f"section {n(1, 99)}.{n(1, 9)}", f"ext. {d(4)}",
+        f"room {n(1, 999)}", f"{n(2, 30)} business days", f"order #{d(6)}", f"ticket {d(7)}",
+        f"version {n(1, 9)}.{n(0, 20)}.{n(0, 9)}", f"{n(1, 9)} out of 10", f"a {n(0, 5)}-{n(0, 5)} win",
+        f"{n(100, 9999)} units", f"Q{n(1, 4)} {n(2015, 2025)}", f"{n(1, 12)} months", f"{n(50, 99)}°F",
+        f"verification code {d(6)}", f"batch {d(5)}", f"{n(2, 500)} openings", f"step {n(1, 9)}"])
+
+
+SUBJ_PT = ["A empresa", "O governo", "O relatório", "A pesquisa", "O time", "A prefeitura", "O mercado", "A loja", "O estudo", "O sistema"]
+VERB_PT = ["registrou", "anunciou", "informou", "estimou", "vendeu", "contabilizou", "atingiu", "reduziu para", "prevê", "ofereceu"]
+SUBJ_EN = ["The company", "The report", "The survey", "The team", "The city", "Analysts", "The store", "The study", "Our system", "The agency"]
+VERB_EN = ["reported", "announced", "estimated", "sold", "recorded", "reached", "cut to", "expects", "offered", "logged"]
+ORGS_PUB = ["Universidade Federal de Minas Gerais", "Universidade de São Paulo", "Instituto Butantan", "Fundação Getulio Vargas",
+            "Universidade Estadual de Campinas", "Hospital das Clínicas", "Colégio Santo Agostinho"]
+
+
+def t_neg(D):
+    """Number-heavy prose with no (or little) PII."""
+    pt = R.random() < 0.6
+    S, V, num = (SUBJ_PT, VERB_PT, num_phrase_pt) if pt else (SUBJ_EN, VERB_EN, num_phrase_en)
+    for _ in range(R.randint(2, 6)):
+        D.t(f"{R.choice(S)} {R.choice(V)} {num()}")
+        if R.random() < 0.5:
+            D.t((" e " if pt else " and ") + num())
+        r = R.random()
+        if r < 0.12:
+            D.t(", segundo " if pt else ", according to ").e(person(), "PERSON")
+        elif r < 0.2 and pt:
+            D.t(", conforme pesquisadores da ").e(R.choice(ORGS_PUB), "ORG")
+        elif r < 0.26:
+            D.t(" - contato: " if pt else " - contact: ").e(email(), "EMAIL")
+        D.t(R.choice([". ", ".\n", ". "]))
+    return pt
+
+
+def t_login(D):
+    p = person()
+    u = strip_acc(p.lower()).split()
+    name = R.choice([f"{u[0]}.{u[-1]}", f"{u[0]}.{u[1][0]}.{u[-1]}", f"{u[0][0]}.{u[-1]}", f"svc_{R.choice(['backup', 'deploy', 'etl', 'api'])}",
+                     f"{u[0]}_{d(2)}", f"{u[0]}{u[-1][0]}"])
+    D.t(R.choice(["Meu login é ", "Usuário: ", "login failed for user ", "O usuário ", "user=", "Username: "]))
+    D.e(name, "USERNAME")
+    D.t(R.choice([" e esqueci a senha.", " não consegue acessar o sistema.", " from ", ", tentativa bloqueada.", "\n"]))
+    if R.random() < 0.5:
+        D.e(ip(), "NETWORK")
+
+
+TEMPLATES = [(t_cadastro, 3), (t_carta, 3), (t_narrativa, 3), (t_chat, 2), (t_en, 1), (t_neg, 3), (t_login, 1)]
 
 
 def main(n, out):
@@ -337,8 +400,9 @@ def main(n, out):
         for _ in range(n):
             D = Doc()
             f = R.choice(fs)
-            f(D)
-            fh.write(json.dumps(D.out("en" if f is t_en else "pt"), ensure_ascii=False) + "\n")
+            r = f(D)
+            lang = "en" if f is t_en or (f is t_neg and r is False) else "pt"
+            fh.write(json.dumps(D.out(lang), ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":

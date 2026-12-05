@@ -19,11 +19,16 @@ class Entity:
     end: int
     label: str
     text: str
-    score: float
+    score: float  # calibrated probability that this exact span and label are correct
+
+    @property
+    def confidence(self):
+        """score as a percentage, e.g. 97.3"""
+        return round(100.0 * self.score, 1)
 
     def to_dict(self):
         return {"start": self.start, "end": self.end, "label": self.label,
-                "text": self.text, "score": round(self.score, 4)}
+                "text": self.text, "confidence": self.confidence}
 
 
 def _resolve_weights(path):
@@ -96,6 +101,12 @@ class PIIDetector:
         self.labels = set(labels) if labels else None
         self.use_rules = use_rules
 
+    def _calibrate(self, raw):
+        cx, cy = self.model.calib
+        if cx is None:
+            return raw
+        return float(np.interp(raw, cx, cy))
+
     # ------------------------------------------------------------------ core
     def _decode(self, text, f, probs, threshold):
         if len(probs) == 0:
@@ -156,7 +167,8 @@ class PIIDetector:
                 if a > b:
                     continue
             s, e = sl[a], el[b]
-            ents.append(Entity(s, e, label, text[s:e], float((1.0 - p_o[a:b + 1]).mean())))
+            raw = float(cls_p[a:b + 1, k].mean())
+            ents.append(Entity(s, e, label, text[s:e], self._calibrate(raw)))
         return ents
 
     def _merge_rules(self, text, ents):
@@ -164,7 +176,7 @@ class PIIDetector:
         if not hits:
             return ents
         keep = [x for x in ents if not any(x.start < e and s < x.end for s, e, _ in hits)]
-        keep += [Entity(s, e, l, text[s:e], 1.0) for s, e, l in hits]
+        keep += [Entity(s, e, l, text[s:e], 0.99) for s, e, l in hits]  # checksum-validated
         keep.sort(key=lambda x: x.start)
         return keep
 

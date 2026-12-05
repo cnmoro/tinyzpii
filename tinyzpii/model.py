@@ -19,7 +19,10 @@ DILATIONS = (1, 2, 4, 8, 1, 2)
 
 class TinyPIIModel:
     def __init__(self, w):
-        self.E = np.asarray(w["E"], dtype=np.float32)
+        if "E_q" in w:  # int8 rows with per-row scale
+            self.E = w["E_q"].astype(np.float32) * w["E_s"].astype(np.float32)[:, None]
+        else:
+            self.E = np.asarray(w["E"], dtype=np.float32)
         self.Win = np.ascontiguousarray(w["Win"], dtype=np.float32)
         self.bin = np.asarray(w["bin"], dtype=np.float32)
         self.dil = [int(d) for d in w["dilations"]]
@@ -27,6 +30,8 @@ class TinyPIIModel:
                         np.asarray(w[f"b{i}"], dtype=np.float32)) for i in range(len(self.dil))]
         self.Wout = np.ascontiguousarray(w["Wout"], dtype=np.float32)
         self.bout = np.asarray(w["bout"], dtype=np.float32)
+        # isotonic calibration of span confidence (raw score -> P(correct))
+        self.calib = (w["calib_x"], w["calib_y"]) if "calib_x" in w else (None, None)
 
     @classmethod
     def from_npz(cls, path):
