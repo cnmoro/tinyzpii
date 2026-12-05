@@ -1,16 +1,28 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "tinyzpii"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Blazing-fast, GPU-free, tokenizer-free PII detection and redaction (EN + PT-BR). Pure numpy inference, calibrated confidence, 8 MB bundled weights."
 readme = "README.md"
 requires-python = ">=3.9"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Carlo Moro" }]
 keywords = ["pii", "redaction", "anonymization", "privacy", "ner", "lgpd", "gdpr", "portuguese"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Natural Language :: English",
+  "Natural Language :: Portuguese (Brazilian)",
+  "Topic :: Security",
+  "Topic :: Text Processing :: Linguistic",
+]
 dependencies = [
   "numpy>=1.20",
   # one small matmul per layer: without a BLAS thread cap, OpenBLAS spins up a
@@ -32,6 +44,9 @@ tinyzpii = "tinyzpii.__main__:main"
 
 [tool.setuptools]
 packages = ["tinyzpii"]
+
+[tool.setuptools.dynamic]
+version = { attr = "tinyzpii.__version__" }
 
 [tool.setuptools.package-data]
 tinyzpii = ["weights.npz"]
