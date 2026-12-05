@@ -175,8 +175,12 @@ class PIIDetector:
         hits = rules.find(text)
         if not hits:
             return ents
+        # a model span of the same label that fully contains a rule hit is kept
+        # (e.g. a whole cookie "auth_token=eyJ..."): it already redacts the value
+        hits = [h for h in hits if not any(x.label == h[2] and x.start <= h[0] and h[1] <= x.end
+                                           and (x.end - x.start) > (h[1] - h[0]) for x in ents)]
         keep = [x for x in ents if not any(x.start < e and s < x.end for s, e, _ in hits)]
-        keep += [Entity(s, e, l, text[s:e], 0.99) for s, e, l in hits]  # checksum-validated
+        keep += [Entity(s, e, l, text[s:e], 0.99) for s, e, l in hits]  # checksum / format validated
         keep.sort(key=lambda x: x.start)
         return keep
 

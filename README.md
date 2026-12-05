@@ -62,6 +62,31 @@ one CPU thread and ~50 µs/char on an RTX 2070 GPU: tinyzpii on one CPU core is
 | `USERNAME` | user names / handles |
 | `SECRET` | passwords, PINs, API keys, cookies |
 
+## API keys and secrets
+
+Secrets get a dedicated deterministic layer on top of the model, because a
+missed key is costly:
+
+- **Known provider formats**: OpenAI / Anthropic (`sk-…`), AWS access key ids
+  (`AKIA…`), GitHub (`ghp_…`, `github_pat_…`), GitLab (`glpat-…`), Slack
+  (`xox?-…`), Stripe (`sk_live_…`), Google (`AIza…`), HuggingFace (`hf_…`),
+  npm, SendGrid, JWTs and PEM private-key blocks. Detected anywhere, including
+  with no context at all.
+- **Keyword assignments**: `api_key = "…"`, `TOKEN=…`, `password: …`,
+  `Authorization: Bearer …`, `senha: …`, `minha chave da API é …`. Only the
+  value is tagged, and it must look like a credential (has a digit, mixed
+  case or a symbol), so "your password is correct" is not flagged.
+- **High-entropy strings**: 32+ chars of mixed upper/lower/digits with
+  ≥4.2 bits/char of entropy (e.g. AWS secret keys) are flagged even without context.
+- The model itself also tags passwords, PINs, cookies and keys from context.
+
+`scripts/probe_secrets.py` checks 14 key formats in 8 contexts (EN/PT, bare,
+`export X=`, JSON, Bearer): **109/112 detected in full**, and **0/9**
+look-alikes (git SHAs, UUIDs, long URLs and paths, placeholders) flagged. The
+3 misses are deliberate: a bare 64-char hex string with no keyword nearby is
+indistinguishable from a SHA-256 hash. With any keyword (`key=`, `token:`,
+`Bearer`) it is detected.
+
 ## Confidence
 
 Every entity has a `confidence` (percent) that is **calibrated**: it is the

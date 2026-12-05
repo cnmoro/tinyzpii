@@ -86,3 +86,25 @@ def test_confidence_is_percentage(det):
     ents = det.detect("Contact Maria Silva at maria@example.com")
     assert ents and all(0.0 <= e.confidence <= 100.0 for e in ents)
     assert all("confidence" in e.to_dict() for e in ents)
+
+
+@pytest.mark.parametrize("key", [
+    "sk-" + "proj-4fT9xQ2mLp8vR3nZ7wYk1HcB6sJd0aEuGiOt5", "AK" + "IAIOSFODNN7EXAMPLE",
+    "gh" + "p_16C7e42F292c6912E7710c838347Ae178B4a", "xo" + "xb-2048-1234567890-AbCdEfGhIjKlMnOpQrStUvWx",
+    "AI" + "zaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY", "h" + "f_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+    "ey" + "JhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U",
+])
+@pytest.mark.parametrize("ctx", ["{}", "export TOKEN={}", "Minha chave da API é {} , não compartilhe."])
+def test_api_keys(det, key, ctx):
+    t = ctx.format(key)
+    i = t.index(key)
+    assert any(e.label == "SECRET" and e.start <= i and e.end >= i + len(key) for e in det.detect(t))
+
+
+@pytest.mark.parametrize("t", [
+    "Fixed in commit 9f86d081884c7d659a2feaa0c55ad015a3bf4f1b, see the changelog.",
+    "The token field is required. Set password to your own value.",
+    "Please ensure your password is correct.",
+])
+def test_secret_lookalikes(det, t):
+    assert not [e for e in det.detect(t) if e.label == "SECRET"]
