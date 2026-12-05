@@ -60,6 +60,28 @@ def _thread_cap():
         return contextlib.nullcontext()
 
 
+_BRIDGE = set("-_.")  # not "'": possessives ("Austin's")
+_KEEP_LEAD = set("+@#$(")
+
+
+def _trim(text, sl, el, first, alnum, a, b, label):
+    """Drop boundary punctuation pieces, keeping balanced brackets and leading
+    "+", "@", "#" (phone numbers, handles)."""
+    while a <= b and not alnum[b]:
+        if first[b] == ")" and "(" in text[sl[a]:el[b]]:
+            break
+        if first[b] == "." and label == "ORG" and b > a:  # "Ltda.", "Inc."
+            break
+        b -= 1
+    while a <= b and not alnum[a]:
+        if first[a] == "-" and a < b and alnum[a + 1] and sl[a + 1] == el[a]:
+            break  # negative coordinate
+        if first[a] in _KEEP_LEAD and (first[a] != "(" or ")" in text[sl[a]:el[b]]):
+            break
+        a += 1
+    return a, b
+
+
 class PIIDetector:
     """Detect PII in English / Portuguese text.
 
@@ -86,40 +108,55 @@ class PIIDetector:
         starts, ends = f["starts"], f["ends"]
         glued = np.zeros(len(starts), dtype=bool)        # piece touches previous piece
         glued[1:] = starts[1:] == ends[:-1]
+        T = len(starts)
+        sl, el = starts.tolist(), ends.tolist()
+        first = [text[i] for i in sl]
+        alnum = np.fromiter((c.isalnum() for c in first), bool, T)
+        bridge = np.fromiter((c in _BRIDGE for c in first), bool, T)
         groups = []
         for t in ent:
             if groups and groups[-1][1] == t - 1 and (glued[t] or i_tot[t] >= b_tot[t]):
                 groups[-1][1] = t
-            elif groups and groups[-1][1] == t - 2 and glued[t] and glued[t - 1]:
-                groups[-1][1] = t  # bridge one glued symbol: "sk-live-9f8a", "1234567-8"
+            elif groups and groups[-1][1] == t - 2 and glued[t] and glued[t - 1] and bridge[t - 1]:
+                groups[-1][1] = t  # bridge one glued joiner: "sk-live-9f8a", "1234567-8"
             else:
                 groups.append([t, t])
-        # grow each span over glued pieces that are weakly PII or alphanumeric:
-        # a value never ends in the middle of a word ("123-45-6789", "Ana-Maria")
-        alnum = np.fromiter((text[i].isalnum() for i in starts.tolist()), bool, len(starts))
-        weak = ((1.0 - p_o) >= min(threshold, 0.15)) | alnum
-        T = len(starts)
+        # a value never ends in the middle of a word: grow each span over glued
+        # alphanumeric pieces ("123-45-6789", "Ana-Maria"), and over a glued
+        # joiner only when an alphanumeric piece follows it
         for g in groups:
-            while g[0] > 0 and glued[g[0]] and weak[g[0] - 1]:
-                g[0] -= 1
-            while g[1] + 1 < T and glued[g[1] + 1] and weak[g[1] + 1]:
-                g[1] += 1
+            while True:
+                i = g[0]
+                if i > 0 and glued[i] and alnum[i - 1]:
+                    g[0] -= 1
+                elif i > 1 and glued[i] and bridge[i - 1] and glued[i - 1] and alnum[i - 2]:
+                    g[0] -= 2
+                else:
+                    break
+            while True:
+                i = g[1]
+                if i + 1 < T and glued[i + 1] and alnum[i + 1]:
+                    g[1] += 1
+                elif i + 2 < T and glued[i + 1] and bridge[i + 1] and glued[i + 2] and alnum[i + 2]:
+                    g[1] += 2
+                else:
+                    break
         merged = []
         for g in groups:
-            if merged and g[0] <= merged[-1][1] + 1 and glued[g[0]]:
+            if merged and g[0] <= merged[-1][1] + 1 and (g[0] <= merged[-1][1] or glued[g[0]]):
                 merged[-1][1] = max(merged[-1][1], g[1])
-            elif merged and g[0] <= merged[-1][1]:
-                g[0] = merged[-1][1] + 1
-                if g[0] <= g[1]:
-                    merged.append(g)
             else:
                 merged.append(g)
         ents = []
-        sl, el = starts.tolist(), ends.tolist()
         for a, b in merged:
             k = int(cls_p[a:b + 1].sum(0).argmax())
+            label = LABELS[k]
+            if label not in ("SECRET", "URL"):  # these legitimately start/end with symbols
+                a, b = _trim(text, sl, el, first, alnum, a, b, label)
+                if a > b:
+                    continue
             s, e = sl[a], el[b]
-            ents.append(Entity(s, e, LABELS[k], text[s:e], float((1.0 - p_o[a:b + 1]).mean())))
+            ents.append(Entity(s, e, label, text[s:e], float((1.0 - p_o[a:b + 1]).mean())))
         return ents
 
     def _merge_rules(self, text, ents):

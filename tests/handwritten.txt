@@ -1,0 +1,36 @@
+# One example per line. Markup: [value](LABEL). Lines starting with # are ignored.
+# Written by hand to be stylistically unlike any training source.
+pt|Boa tarde, aqui é a [Juliana Mendes](PERSON) do suporte. Seu chamado foi registrado e retornaremos pelo [(21) 3344-5566](PHONE) até sexta.
+pt|Paciente [Antônio Carlos Ribeiro](PERSON), [67](AGE) anos, deu entrada no pronto-socorro em [03/02/2024](DATE) com dispneia. Acompanhante: [Lúcia Ribeiro](PERSON) (filha).
+pt|Fica intimado o executado [Márcio Tavares de Souza](PERSON), inscrito no CPF sob o nº [390.533.447-05](ID), residente na [Rua Doutor Arnaldo, 455](ADDRESS), [São Paulo](LOCATION)/[SP](LOCATION).
+pt|oi gente, alguém achou um gato cinza perto da [Av. Ipiranga 1200](ADDRESS)? se acharem me chamem no zap [11 97777-1234](PHONE) 🙏
+pt|Nota fiscal emitida para [Mercadinho São Jorge Ltda](ORG), CNPJ [04.252.011/0001-10](ID), em [15 de agosto de 2023](DATE). Valor total: R$ 1.250,00.
+pt|Prezados, solicito o cancelamento da minha assinatura. Meu e-mail cadastrado é [r.albuquerque@uol.com.br](EMAIL). Att, [Roberto Albuquerque](PERSON).
+pt|O motorista do veículo placa [QWE4R56](ID) não possuía CNH válida e foi autuado na BR-116.
+pt|Transferência recebida de [Patrícia Gomes](PERSON) - agência [3301](BANK) conta [45021-7](BANK).
+pt|Meu login no sistema é [pedro.h.costa](USERNAME) e esqueci a senha, podem resetar?
+pt|A reunião do conselho aprovou o orçamento de 2025 por unanimidade. Os documentos estão disponíveis na intranet.
+pt|Endereço para entrega: [Travessa Santa Rita, 18](ADDRESS) - [Recife](LOCATION), CEP [50050-130](POSTCODE). Referência: ao lado da farmácia.
+pt|Contato do RH: [rh@grupoaurora.com.br](EMAIL) ou ramal 2201. Responsável: [Denise Prado](PERSON).
+pt|Acesso suspeito detectado a partir do IP [187.45.201.33](NETWORK) às 03:12. Se não foi você, troque sua senha.
+pt|Nasci em [Campina Grande](LOCATION) no dia [12/11/1990](DATE), mas moro em [Natal](LOCATION) desde criança.
+pt|Segundo o IBGE, a população do Brasil passou de 203 milhões de habitantes no último censo.
+pt|Cartão [5502 0937 1182 4429](CARD) com vencimento em 08/27 foi recusado.
+pt|A testemunha [Joana D'Arc Fonseca](PERSON), portadora do RG [23.456.789-1](ID), declarou não conhecer o réu.
+pt|Por favor, deposite o valor na chave PIX [048.931.256-07](BANK).
+pt|Olá [Bruno](PERSON)! Seu pedido #883421 foi enviado e chega em até 5 dias úteis.
+pt|O professor [Henrique Vasconcelos](PERSON) da [Universidade Federal de Minas Gerais](ORG) publicou o estudo em 2022.
+en|Hey, it's [Tom](PERSON) — my new number is [(646) 555-0199](PHONE), old one is dead.
+en|The defendant, [Gregory Allen Pike](PERSON), born [June 4, 1979](DATE), resides at [1820 Elm Avenue](ADDRESS), [Dayton](LOCATION), [OH](LOCATION) [45402](POSTCODE).
+en|Invoice sent to [accounts@brightlane.co](EMAIL) on behalf of [Brightlane Logistics](ORG).
+en|Your verification code is 482913. Do not share it with anyone.
+en|Error: login failed for user [svc_backup](USERNAME) from [172.16.4.201](NETWORK) at 2024-02-11 04:13:55.
+en|Please wire the funds to IBAN [DE89 3704 0044 0532 0130 00](BANK) by Friday.
+en|Dr. [Priya Raman](PERSON) reviewed the scan; patient MRN [7734120](ID) shows no fracture.
+en|The board approved a 3% budget increase for the next fiscal year and postponed the vote on remote work.
+en|My SSN is [078-05-1120](ID) and my passport number is [X12345678](ID).
+en|Ship to: [Laura Chen](PERSON), [55 Water St, Apt 12B](ADDRESS), [Brooklyn](LOCATION), [NY](LOCATION) [11201](POSTCODE)
+en|Card ending in [4242](CARD) was charged $59.99 for your annual plan.
+en|Follow me @ [jess_codes](USERNAME) or visit [https://jesscodes.dev/about](URL).
+en|db_password=[Tr0ub4dor&3](SECRET)
+en|According to the WHO, global life expectancy rose by six years between 2000 and 2019.
